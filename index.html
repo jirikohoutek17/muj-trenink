@@ -25,9 +25,14 @@
   /* Header */
   .app-header{position:sticky; top:0; z-index:20; background:rgba(15,17,21,.92);
     backdrop-filter:blur(12px); border-bottom:1px solid var(--line);
-    padding:14px 16px calc(14px + env(safe-area-inset-top,0)); padding-top:max(14px,env(safe-area-inset-top,0));}
+    padding:14px 16px calc(14px + env(safe-area-inset-top,0)); padding-top:max(14px,env(safe-area-inset-top,0));
+    display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .app-header .hdr-left{min-width:0;}
   .app-header h1{font-size:19px; font-weight:700; letter-spacing:-.3px;}
   .app-header .sub{font-size:13px; color:var(--dim); margin-top:2px;}
+  .back-btn{display:none; flex:none; width:44px; height:44px; border-radius:12px; background:var(--card2);
+    border:1px solid var(--line); color:var(--txt); font-size:24px; line-height:1; align-items:center; justify-content:center;}
+  .back-btn:active{opacity:.7;}
 
   .wrap{padding:16px; max-width:640px; margin:0 auto;}
 
@@ -147,6 +152,19 @@
   .macro-input input:focus{outline:none; border-color:var(--accent2);}
   .macro-input .goal{width:56px; flex:none; font-size:12px; color:var(--dim); text-align:right;}
 
+  /* Date picker */
+  .datepick{display:flex; align-items:center; gap:10px; margin-bottom:14px;}
+  .datepick label{font-size:14px; color:var(--dim); flex:none;}
+  .datepick input[type=date]{flex:1; min-width:0; background:var(--bg); border:1px solid var(--line); color:var(--txt); padding:12px; border-radius:12px; font-size:16px;}
+  .datepick input[type=date]:focus{outline:none; border-color:var(--accent2);}
+  .datepick .today{flex:none; background:var(--card2); border:1px solid var(--line); color:var(--dim); font-size:12px; font-weight:700; padding:10px 12px; border-radius:10px;}
+  .sess-date{display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; margin-bottom:14px;}
+  .sess-date label{font-size:14px; color:var(--dim); flex:none;}
+  .sess-date input[type=date]{flex:1; min-width:0; background:var(--bg); border:1px solid var(--line); color:var(--txt); padding:10px; border-radius:10px; font-size:15px;}
+  .sess-date input:focus{outline:none; border-color:var(--accent2);}
+  .hist-date-edit{background:var(--bg); border:1px solid var(--line); color:var(--txt); padding:6px 8px; border-radius:8px; font-size:13px;}
+  .hist-date-edit:focus{outline:none; border-color:var(--accent2);}
+
   .progress-line{margin:6px 0 14px;}
   .progress-line .lab{display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;}
   .progress-line .lab .pct{color:var(--dim);}
@@ -169,6 +187,15 @@
   .mini{font-size:13px; color:var(--dim); text-align:center; margin-top:4px;}
   .center{text-align:center;}
 
+  /* Settings menu */
+  .settings-menu-btn{width:100%; display:flex; align-items:center; justify-content:space-between;
+    padding:18px 16px; margin-bottom:10px; border-radius:var(--radius); background:var(--card);
+    border:1px solid var(--line); color:var(--txt); font-size:17px; font-weight:700; text-align:left;}
+  .settings-menu-btn .chev{color:var(--dim); font-size:14px; transition:transform .2s;}
+  .settings-menu-btn.open{border-color:var(--accent2);}
+  .settings-menu-btn.open .chev{transform:rotate(180deg);}
+  .settings-panel{margin-bottom:10px;}
+
   /* Plan editor */
   .pe-wk{margin-bottom:20px;}
   .pe-wkname{width:100%; background:var(--bg); border:1px solid var(--accent2); color:var(--txt); padding:12px; border-radius:12px; font-size:16px; font-weight:700; margin-bottom:10px;}
@@ -190,6 +217,9 @@
   .pe-exrow .x{width:34px; flex:none; background:none; border:none; color:var(--danger); font-size:15px;}
   .pe-heads{display:flex; gap:6px; font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:.3px; margin-bottom:3px; padding:0 2px;}
   .pe-heads .hn{flex:1;} .pe-heads .hs{width:48px; flex:none; text-align:center;} .pe-heads .hr{width:60px; flex:none; text-align:center;} .pe-heads .hx{width:34px; flex:none;}
+  .pe-flags{display:flex; gap:6px; margin:-2px 0 10px; padding-left:2px;}
+  .pe-flags .flag{flex:1; background:var(--bg); border:1px solid var(--line); color:var(--dim); font-size:12px; font-weight:600; padding:7px 6px; border-radius:8px;}
+  .pe-flags .flag.on{border-color:var(--accent); background:rgba(74,222,128,.12); color:var(--accent);}
   .pe-add{width:100%; background:none; border:1px dashed var(--line); color:var(--dim); padding:9px; border-radius:10px; font-size:13px; font-weight:600; margin-top:2px;}
   .pe-addblock{width:100%; background:none; border:1px dashed var(--accent2); color:var(--accent2); padding:11px; border-radius:10px; font-size:14px; font-weight:600; margin-top:4px;}
 </style>
@@ -197,8 +227,11 @@
 <body>
 
 <div class="app-header">
-  <h1 id="hdrTitle">Můj trénink</h1>
-  <div class="sub" id="hdrSub">Gym &amp; makra tracker</div>
+  <div class="hdr-left">
+    <h1 id="hdrTitle">Můj trénink</h1>
+    <div class="sub" id="hdrSub">Gym &amp; makra tracker</div>
+  </div>
+  <button id="backBtn" class="back-btn" onclick="cancelWorkout()" title="Zpět na výběr tréninku" aria-label="Zpět">←</button>
 </div>
 
 <!-- ============ TRÉNINK ============ -->
@@ -234,12 +267,17 @@
 <div class="view" id="view-macros">
   <div class="wrap">
     <div class="card">
-      <h2>Dnešní příjem</h2>
+      <h2>Zápis příjmu</h2>
+      <div class="datepick">
+        <label>Den</label>
+        <input type="date" id="macroDate" onchange="onMacroDateChange()">
+        <button class="today" onclick="macroToday()">Dnes</button>
+      </div>
       <div class="macro-input" id="macroInput"></div>
-      <button class="btn primary" onclick="saveMacros()">Uložit dnešek</button>
+      <button class="btn primary" onclick="saveMacros()">Uložit</button>
     </div>
     <div class="card">
-      <h2>Plnění cílů — dnes</h2>
+      <h2>Plnění cílů — vybraný den</h2>
       <div id="macroProgress"></div>
     </div>
     <div class="card">
@@ -267,17 +305,26 @@
 <!-- ============ NASTAVENÍ ============ -->
 <div class="view" id="view-settings">
   <div class="wrap">
-    <div class="card">
-      <h2>Makro cíle</h2>
-      <div class="macro-input" id="goalInput"></div>
-      <button class="btn primary" onclick="saveGoals()">Uložit cíle</button>
+    <button class="settings-menu-btn" id="menuPlan" onclick="toggleSettings('plan')">
+      <span>Tréninkový plán</span><span class="chev">▾</span>
+    </button>
+    <div class="settings-panel" id="panelPlan" style="display:none">
+      <div class="card" style="border-color:var(--accent2)">
+        <div class="mini" style="text-align:left;margin-bottom:12px">Uprav si cviky, série a opakování. Změny se projeví u nových tréninků; už uložená historie zůstává.</div>
+        <div id="planEditor"></div>
+        <button class="btn primary" onclick="savePlan()" style="margin-top:10px">Uložit plán</button>
+        <button class="btn danger" onclick="resetPlan()" style="margin-top:6px">Obnovit původní plán</button>
+      </div>
     </div>
-    <div class="card" style="border-color:var(--accent2)">
-      <h2>Tréninkový plán</h2>
-      <div class="mini" style="text-align:left;margin-bottom:12px">Uprav si cviky, série a opakování. Změny se projeví u nových tréninků; už uložená historie zůstává.</div>
-      <div id="planEditor"></div>
-      <button class="btn primary" onclick="savePlan()" style="margin-top:10px">Uložit plán</button>
-      <button class="btn danger" onclick="resetPlan()" style="margin-top:6px">Obnovit původní plán</button>
+
+    <button class="settings-menu-btn" id="menuGoals" onclick="toggleSettings('goals')">
+      <span>Makro cíle</span><span class="chev">▾</span>
+    </button>
+    <div class="settings-panel" id="panelGoals" style="display:none">
+      <div class="card">
+        <div class="macro-input" id="goalInput"></div>
+        <button class="btn primary" onclick="saveGoals()">Uložit cíle</button>
+      </div>
     </div>
   </div>
 </div>
@@ -296,7 +343,7 @@
 /* ============================================================
    DATA — výchozí Full Body A/B plán (uživatel si může upravit v Nastavení)
    ============================================================ */
-const DEFAULT_GOALS = { kcal:2600, protein:170, carbs:310, fat:75 };
+const DEFAULT_GOALS = { kcal:2600, protein:170, carbs:310, fat:75, fiber:30 };
 
 const DEFAULT_WORKOUTS = {
   A: {
@@ -316,7 +363,7 @@ const DEFAULT_WORKOUTS = {
         { id:"a6", name:"Rope Overhead Tricep Ext.", sets:3, reps:"10" },
       ]},
       { kind:"straight", label:"Core", ex:[
-        { id:"a7", name:"Hanging Leg Raises", sets:3, reps:"10–12" },
+        { id:"a7", name:"Hanging Leg Raises", sets:3, reps:"10–12", bw:true },
       ]},
     ]
   },
@@ -340,7 +387,7 @@ const DEFAULT_WORKOUTS = {
         { id:"b7", name:"Shoulder Press", sets:3, reps:"10" },
       ]},
       { kind:"straight", label:"Core", ex:[
-        { id:"b8", name:"Plank", sets:3, reps:"30–45s" },
+        { id:"b8", name:"Plank", sets:3, reps:"30–45s", bw:true, time:true },
       ]},
     ]
   }
@@ -366,7 +413,17 @@ let current = load(LS.cur, null);     // {type, entries:{exId:[{w,r,done},...]},
 let macros  = load(LS.macros, []);    // [{date, kcal, protein, carbs, fat}]
 let customNames = load(LS.names, {}); // {exId:name} — user-added + historical names
 let WORKOUTS = load(LS.plan, null) || clone(DEFAULT_WORKOUTS);
-let GOALS = load(LS.goals, null) || clone(DEFAULT_GOALS);
+let GOALS = Object.assign(clone(DEFAULT_GOALS), load(LS.goals, {})); // merge so new keys (fiber) fill in
+
+/* Migrace: doplní flagy vlastní váhy / času k výchozím core cvikům,
+   kdyby uživatel měl uložený starší plán bez nich (nepřepíše explicitní volby) */
+function migratePlanFlags(){
+  const map={ a7:{bw:true}, b8:{bw:true,time:true} };
+  ['A','B'].forEach(k=>{ if(WORKOUTS[k]) WORKOUTS[k].blocks.forEach(b=>b.ex.forEach(e=>{
+    if(map[e.id]){ if(e.bw===undefined) e.bw=map[e.id].bw; if(map[e.id].time && e.time===undefined) e.time=map[e.id].time; }
+  })); });
+}
+migratePlanFlags();
 
 /* Lookup: exerciseId -> name (rebuilt whenever plan changes) */
 let EX_NAMES = {};
@@ -390,12 +447,19 @@ function showView(v){
   if(v==='macros') renderMacros();
   if(v==='charts') renderChartSelect();
   if(v==='settings') renderSettings();
+  updateHeader();
   window.scrollTo(0,0);
 }
 
 function renderPicker(){
   document.getElementById('pickAName').textContent = WORKOUTS.A.name || 'Trénink A';
   document.getElementById('pickBName').textContent = WORKOUTS.B.name || 'Trénink B';
+}
+
+function updateHeader(){
+  const onTrain = document.getElementById('view-train').classList.contains('active');
+  const btn=document.getElementById('backBtn');
+  if(btn) btn.style.display = (onTrain && current) ? 'flex' : 'none';
 }
 
 function toast(msg){
@@ -425,10 +489,11 @@ function startWorkout(type){
     blocks.forEach(b=>b.ex.forEach(e=>{
       entries[e.id]=Array.from({length:e.sets},()=>({w:"",r:"",done:false}));
     }));
-    current={ type, name:WORKOUTS[type].name, blocks, entries, custom:[], started:Date.now() };
+    current={ type, name:WORKOUTS[type].name, blocks, entries, custom:[], date:todayKey(), started:Date.now() };
     save(LS.cur,current);
   }
   if(!current.custom) current.custom=[];
+  if(!current.date) current.date=todayKey();
   if(!current.blocks) current.blocks=clone(WORKOUTS[type].blocks); // migrate old sessions
   renderSession();
 }
@@ -436,8 +501,11 @@ function startWorkout(type){
 function renderSession(){
   const pw=document.getElementById('pickerWrap');
   const sw=document.getElementById('sessionWrap');
-  if(!current){ pw.style.display='block'; sw.innerHTML=''; return; }
+  const bk=document.getElementById('backupCard');
+  if(!current){ pw.style.display='block'; if(bk) bk.style.display='block'; sw.innerHTML=''; updateHeader(); return; }
   pw.style.display='none';
+  if(bk) bk.style.display='none';
+  updateHeader();
   const baseBlocks = current.blocks || (WORKOUTS[current.type]?WORKOUTS[current.type].blocks:[]);
   const wName = current.name || (WORKOUTS[current.type]?WORKOUTS[current.type].name:current.type);
 
@@ -450,6 +518,10 @@ function renderSession(){
       <span class="prog">${wName}</span>
       <span class="bar"><i style="width:${pct}%"></i></span>
       <span class="prog">${done}/${total}</span>
+    </div>
+    <div class="sess-date">
+      <label>Datum tréninku</label>
+      <input type="date" id="sessDate" max="${todayKey()}" value="${current.date||todayKey()}" onchange="setSessDate(this.value)">
     </div>`;
 
   const allBlocks = baseBlocks.concat(current.custom||[]);
@@ -467,18 +539,25 @@ function renderSession(){
       const last=lastEntryFor(e.id);
       let lastTxt="";
       if(last){
-        const parts=last.filter(s=>s.w!==""||s.r!=="").map(s=>`${s.w||"–"}kg×${s.r||"–"}`);
+        const parts=last.filter(s=>s.w!==""||s.r!=="").map(s=>{
+          if(e.bw) return `${s.r||"–"}${e.time?"s":""}`;
+          return `${s.w||"–"}kg×${s.r||"–"}`;
+        });
         if(parts.length) lastTxt="Minule: "+parts.join(", ");
       }
+      const repsPh = e.time ? 'čas' : 'reps';
+      const repsUnit = e.time ? 's' : '×';
       html+=`<div class="ex">
         <div class="ex-name">${e.name}<span class="scheme">${e.sets}×${e.reps}</span></div>
         <div class="ex-last">${lastTxt}</div>
         <div class="sets">`;
       sets.forEach((s,i)=>{
+        const kgField = e.bw ? '' :
+          `<span class="field"><input type="number" inputmode="decimal" placeholder="kg" value="${s.w}" onchange="setVal('${e.id}',${i},'w',this.value)"><span class="unit">kg</span></span>`;
         html+=`<div class="setrow" data-ex="${e.id}" data-i="${i}">
             <span class="n">${i+1}</span>
-            <span class="field"><input type="number" inputmode="decimal" placeholder="kg" value="${s.w}" onchange="setVal('${e.id}',${i},'w',this.value)"><span class="unit">kg</span></span>
-            <span class="field"><input type="number" inputmode="numeric" placeholder="reps" value="${s.r}" onchange="setVal('${e.id}',${i},'r',this.value)"><span class="unit">×</span></span>
+            ${kgField}
+            <span class="field"><input type="number" inputmode="numeric" placeholder="${repsPh}" value="${s.r}" onchange="setVal('${e.id}',${i},'r',this.value)"><span class="unit">${repsUnit}</span></span>
             <button class="chk" onclick="toggleDone('${e.id}',${i})">${s.done?'✓':'○'}</button>
           </div>`;
       });
@@ -495,8 +574,28 @@ function renderSession(){
   markNextSet();
 }
 
+function findExDef(exId){
+  const blocks=(current.blocks||[]).concat(current.custom||[]);
+  for(const b of blocks){ for(const e of b.ex){ if(e.id===exId) return e; } }
+  return null;
+}
+function isSetComplete(e,s){
+  const repsOk = String(s.r).trim()!=='';
+  if(e && e.bw) return repsOk;           // bodyweight → stačí reps/čas
+  const wOk = String(s.w).trim()!=='';
+  return wOk && repsOk;                   // jinak kg i reps
+}
 function setVal(exId,i,field,val){
-  current.entries[exId][i][field]=val;
+  const s=current.entries[exId][i];
+  s[field]=val;
+  const e=findExDef(exId);
+  s.done = isSetComplete(e,s);            // auto-zaškrtnutí když je série kompletní
+  save(LS.cur,current);
+  markNextSet();                          // aktualizuje ✓/○, zvýraznění a progress bez překreslení
+}
+
+function setSessDate(val){
+  current.date = val || todayKey();
   save(LS.cur,current);
 }
 
@@ -514,8 +613,9 @@ function markNextSet(){
   document.querySelectorAll('.setrow').forEach(r=>{
     const ex=r.dataset.ex, i=+r.dataset.i;
     const s=current.entries[ex][i];
-    if(s.done){ r.classList.add('done'); }
-    else if(!found){ r.classList.add('next'); found=true; }
+    const chk=r.querySelector('.chk');
+    if(s.done){ r.classList.add('done'); if(chk) chk.textContent='✓'; }
+    else { if(chk) chk.textContent='○'; if(!found){ r.classList.add('next'); found=true; } }
   });
   // update progress bar
   let total=0,done=0;
@@ -621,6 +721,8 @@ function cancelWorkout(){
   current=null; localStorage.removeItem(LS.cur);
   document.getElementById('sessionWrap').innerHTML='';
   document.getElementById('pickerWrap').style.display='block';
+  const bk=document.getElementById('backupCard'); if(bk) bk.style.display='block';
+  updateHeader();
 }
 
 function finishWorkout(){
@@ -632,11 +734,17 @@ function finishWorkout(){
     if(sets.some(s=>s.w!==""||s.r!=="")){ entries[exId]=sets; any=true; }
   });
   if(!any){ toast("Nic k uložení — zapiš aspoň jeden set"); return; }
-  const rec={ date:new Date().toISOString(), type:current.type, entries };
-  history.push(rec); save(LS.hist,history);
+  const dayStr = current.date || todayKey();
+  const iso = new Date(dayStr+'T12:00:00').toISOString();
+  const rec={ date:iso, type:current.type, entries };
+  history.push(rec);
+  history.sort((a,b)=>a.date.localeCompare(b.date)); // chronological (older first)
+  save(LS.hist,history);
   current=null; localStorage.removeItem(LS.cur);
   document.getElementById('sessionWrap').innerHTML='';
   document.getElementById('pickerWrap').style.display='block';
+  const bk=document.getElementById('backupCard'); if(bk) bk.style.display='block';
+  updateHeader();
   toast("Trénink uložen 💪");
 }
 
@@ -659,8 +767,10 @@ function renderHistory(){
       const parts=h.entries[exId].filter(s=>s.w!==""||s.r!=="").map(s=>`${s.w||'–'}×${s.r||'–'}`);
       if(parts.length) lines+=`<div><b>${nameFor(exId)}:</b> ${parts.join(', ')}</div>`;
     });
+    const dISO=h.date.slice(0,10);
     html+=`<div class="hist-item">
-        <div class="top"><span class="type">${WORKOUTS[h.type]?WORKOUTS[h.type].name:h.type}</span><span class="date">${fmtDate(h.date)}</span></div>
+        <div class="top"><span class="type">${WORKOUTS[h.type]?WORKOUTS[h.type].name:h.type}</span>
+          <input class="hist-date-edit" type="date" max="${todayKey()}" value="${dISO}" onchange="editHistDate(${realIdx},this.value)"></div>
         <div class="lines">${lines}</div>
         <button class="btn danger" style="margin-top:10px;padding:8px;font-size:13px" onclick="delWorkout(${realIdx})">Smazat</button>
       </div>`;
@@ -671,20 +781,43 @@ function delWorkout(i){
   if(!confirm("Smazat tento trénink z historie?")) return;
   history.splice(i,1); save(LS.hist,history); renderHistory();
 }
+function editHistDate(i,val){
+  if(!val) return;
+  history[i].date = new Date(val+'T12:00:00').toISOString();
+  history.sort((a,b)=>a.date.localeCompare(b.date));
+  save(LS.hist,history); renderHistory();
+  toast("Datum upraveno ✓");
+}
 
 /* ============================================================
    MACROS
    ============================================================ */
 function todayKey(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+let macroDate = todayKey();
+
+function selectedMacroDate(){
+  const el=document.getElementById('macroDate');
+  return (el && el.value) ? el.value : macroDate;
+}
+function onMacroDateChange(){ macroDate=selectedMacroDate(); renderMacroFields(); }
+function macroToday(){ macroDate=todayKey(); const el=document.getElementById('macroDate'); if(el) el.value=macroDate; renderMacroFields(); }
 
 function renderMacros(){
-  const today=todayKey();
-  const rec=macros.find(m=>m.date===today)||{kcal:"",protein:"",carbs:"",fat:""};
+  const el=document.getElementById('macroDate');
+  if(el){ el.max=todayKey(); if(!el.value) el.value=macroDate; }
+  renderMacroFields();
+  renderMacroHist();
+}
+
+function renderMacroFields(){
+  const day=selectedMacroDate();
+  const rec=macros.find(m=>m.date===day)||{kcal:"",protein:"",carbs:"",fat:"",fiber:""};
   const fields=[
     {k:"kcal",l:"Kalorie",g:GOALS.kcal,u:"kcal"},
     {k:"protein",l:"Bílkoviny",g:GOALS.protein,u:"g"},
     {k:"carbs",l:"Sacharidy",g:GOALS.carbs,u:"g"},
     {k:"fat",l:"Tuky",g:GOALS.fat,u:"g"},
+    {k:"fiber",l:"Vláknina",g:GOALS.fiber,u:"g"},
   ];
   let html='';
   fields.forEach(f=>{
@@ -696,33 +829,34 @@ function renderMacros(){
   });
   document.getElementById('macroInput').innerHTML=html;
   renderMacroProgress(rec);
-  renderMacroHist();
 }
 
 function saveMacros(){
-  const today=todayKey();
+  const day=selectedMacroDate();
   const get=k=>{ const v=document.getElementById('mi_'+k).value; return v===''?"":Number(v); };
-  const rec={date:today, kcal:get('kcal'), protein:get('protein'), carbs:get('carbs'), fat:get('fat')};
-  const i=macros.findIndex(m=>m.date===today);
+  const rec={date:day, kcal:get('kcal'), protein:get('protein'), carbs:get('carbs'), fat:get('fat'), fiber:get('fiber')};
+  const i=macros.findIndex(m=>m.date===day);
   if(i>=0) macros[i]=rec; else macros.push(rec);
   macros.sort((a,b)=>a.date.localeCompare(b.date));
   save(LS.macros,macros);
   renderMacroProgress(rec); renderMacroHist();
-  toast("Uloženo ✓");
+  const isToday = day===todayKey();
+  toast(isToday?"Uloženo ✓":"Uloženo pro "+day.split('-').reverse().join('.')+" ✓");
 }
 
 function renderMacroProgress(rec){
   const items=[
     {k:"kcal",l:"Kalorie",g:GOALS.kcal,c:"var(--accent)"},
-    {k:"protein",l:"Bílkoviny",g:GOALS.protein,c:"var(--accent2)"},
+    {k:"protein",l:"Bílkoviny",g:GOALS.protein,c:"var(--accent2)",minGoal:true},
     {k:"carbs",l:"Sacharidy",g:GOALS.carbs,c:"var(--warn)"},
     {k:"fat",l:"Tuky",g:GOALS.fat,c:"#c084fc"},
+    {k:"fiber",l:"Vláknina",g:GOALS.fiber,c:"#34d399",minGoal:true},
   ];
   let html='';
   items.forEach(it=>{
     const val=Number(rec[it.k])||0;
     const pct=Math.min(100,Math.round(val/it.g*100));
-    const over=val>it.g*1.08;
+    const over=it.minGoal ? false : val>it.g*1.08;
     html+=`<div class="progress-line">
       <div class="lab"><span>${it.l}</span><span class="pct">${val||0} / ${it.g}${it.k==='kcal'?'':'g'} · ${pct}%</span></div>
       <div class="track"><i style="width:${pct}%;background:${over?'var(--danger)':it.c}"></i></div>
@@ -744,7 +878,7 @@ function renderMacroHist(){
     html+=`<div class="hist-item">
       <div class="top"><span class="type" style="font-size:14px">${dstr}</span>
         <span class="date">${protOk?'🟢':'🟡'} bílkoviny</span></div>
-      <div class="lines"><b>${m.kcal||'–'}</b> kcal &nbsp;·&nbsp; B <b>${m.protein||'–'}</b>g &nbsp; S <b>${m.carbs||'–'}</b>g &nbsp; T <b>${m.fat||'–'}</b>g</div>
+      <div class="lines"><b>${m.kcal||'–'}</b> kcal &nbsp;·&nbsp; B <b>${m.protein||'–'}</b>g &nbsp; S <b>${m.carbs||'–'}</b>g &nbsp; T <b>${m.fat||'–'}</b>g &nbsp; Vl <b>${m.fiber||'–'}</b>g</div>
     </div>`;
   });
   el.innerHTML=html;
@@ -756,12 +890,35 @@ function renderMacroHist(){
 let editPlan = null;   // working copy while in settings
 
 function renderSettings(){
-  // macro goals
+  // collapse both panels — user opens one from the menu
+  ['panelPlan','panelGoals'].forEach(id=>{ const el=document.getElementById(id); if(el) el.style.display='none'; });
+  ['menuPlan','menuGoals'].forEach(id=>{ const el=document.getElementById(id); if(el) el.classList.remove('open'); });
+}
+
+function toggleSettings(which){
+  const panels={plan:'panelPlan', goals:'panelGoals'};
+  const btns={plan:'menuPlan', goals:'menuGoals'};
+  const panel=document.getElementById(panels[which]);
+  const wasOpen = panel.style.display!=='none';
+  // close all
+  Object.values(panels).forEach(id=>document.getElementById(id).style.display='none');
+  Object.values(btns).forEach(id=>document.getElementById(id).classList.remove('open'));
+  if(!wasOpen){
+    panel.style.display='block';
+    document.getElementById(btns[which]).classList.add('open');
+    if(which==='goals') renderGoalFields();
+    if(which==='plan'){ editPlan=clone(WORKOUTS); renderPlanEditor(); }
+    panel.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+}
+
+function renderGoalFields(){
   const gf=[
     {k:"kcal",l:"Kalorie",u:"kcal"},
     {k:"protein",l:"Bílkoviny",u:"g"},
     {k:"carbs",l:"Sacharidy",u:"g"},
     {k:"fat",l:"Tuky",u:"g"},
+    {k:"fiber",l:"Vláknina",u:"g"},
   ];
   document.getElementById('goalInput').innerHTML = gf.map(f=>`
     <div class="row">
@@ -769,14 +926,11 @@ function renderSettings(){
       <input type="number" inputmode="decimal" id="goal_${f.k}" value="${GOALS[f.k]}">
       <span class="goal">${f.u}</span>
     </div>`).join('');
-  // plan editor working copy
-  editPlan = clone(WORKOUTS);
-  renderPlanEditor();
 }
 
 function saveGoals(){
   const g={};
-  ['kcal','protein','carbs','fat'].forEach(k=>{ g[k]=Math.max(0, Number(document.getElementById('goal_'+k).value)||0); });
+  ['kcal','protein','carbs','fat','fiber'].forEach(k=>{ g[k]=Math.max(0, Number(document.getElementById('goal_'+k).value)||0); });
   GOALS=g; save(LS.goals,GOALS);
   toast("Cíle uloženy ✓");
 }
@@ -801,6 +955,10 @@ function renderPlanEditor(){
           <input class="num" type="number" inputmode="numeric" value="${e.sets}" onchange="editExField('${key}',${bi},${ei},'sets',this.value)">
           <input class="rep" type="text" inputmode="numeric" value="${escAttr(e.reps)}" onchange="editExField('${key}',${bi},${ei},'reps',this.value)">
           <button class="x" onclick="editDelEx('${key}',${bi},${ei})">✕</button>
+        </div>
+        <div class="pe-flags">
+          <button class="flag ${e.bw?'on':''}" onclick="editToggleFlag('${key}',${bi},${ei},'bw')">Vlastní váha (bez kg)</button>
+          <button class="flag ${e.time?'on':''}" onclick="editToggleFlag('${key}',${bi},${ei},'time')">Na čas</button>
         </div>`;
       });
       html+=`<button class="pe-add" onclick="editAddEx('${key}',${bi})">＋ přidat cvik do bloku</button>
@@ -821,6 +979,11 @@ function editBlockLabel(key,bi,val){ editPlan[key].blocks[bi].label=val; }
 function editExField(key,bi,ei,field,val){
   if(field==='sets') val=Math.max(1,Math.min(12,parseInt(val)||1));
   editPlan[key].blocks[bi].ex[ei][field]=val;
+}
+function editToggleFlag(key,bi,ei,flag){
+  const e=editPlan[key].blocks[bi].ex[ei];
+  e[flag] = !e[flag];
+  renderPlanEditor();
 }
 function editToggleKind(key,bi){
   const b=editPlan[key].blocks[bi];
